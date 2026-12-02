@@ -55,6 +55,10 @@ Go-Module. Sie liegen unterhalb von "vendor".
 Versionen und Änderungen
 ------------------------
 
+### 0.5 - Fünfte Testversion
+
+- Änderungen vom Upstream-Projekt bis 2026-12-01 aufgenommen
+
 ### 0.4 - Vierte Testversion
 
 - Verzeichnis in TAR-Datei aufgenommen
