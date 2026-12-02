@@ -52,6 +52,76 @@ Go-Module. Sie liegen unterhalb von "vendor".
   - `go mod vendor`
   - `git add vendor`
 
+### Unklarheit: Keine Änderungen sichtbar
+
+#### Frage
+
+Ich habe ein Go-Projekt mit Go-Modulen. ich speichere die in vendor. Ich habe dies ausgeführt:
+
+```
+35785  [2026-12-02 08:44:24] go get -u ./...
+35786  [2026-12-02 08:44:38] go mod tidy
+35787  [2026-12-02 08:44:46] rm -rf vendor
+35789  [2026-12-02 08:44:55] go mod vendor
+35790  [2026-12-02 08:45:01] git add vendor
+35792  [2026-12-02 08:45:12] git diff
+```
+
+Ich sehe:
+
+```diff
+uli@ulicsl:~/git/forked/files.md$ git diff
+diff --git a/go.mod b/go.mod
+index b15d5da4..1e392a6e 100644
+--- a/go.mod
++++ b/go.mod
+@@ -11,7 +11,7 @@ require (
+        github.com/spf13/afero v1.15.0
+        github.com/stretchr/testify v1.8.4
+        golang.org/x/crypto v0.59.0
+-       golang.org/x/exp v0.0.0-20261124000051-d6646c509b6d
++       golang.org/x/exp v0.0.0-20261201173642-769317750722
+        golang.org/x/text v0.44.0
+ )
+
+diff --git a/go.sum b/go.sum
+index 7310de1f..0557a486 100644
+--- a/go.sum
++++ b/go.sum
+@@ -23,8 +23,8 @@ github.com/stretchr/testify v1.8.4 h1:CcVxjf3Q8PM0mHUKJCdn+eZZtm5yQwehR5yeSVQQcU
+ github.com/stretchr/testify v1.8.4/go.mod h1:sz/lmYIOXD/1dqDmKjjqLyZ2RngseejIcXlSw2iwfAo=
+ golang.org/x/crypto v0.59.0 h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=
+ golang.org/x/crypto v0.59.0/go.mod h1:veDyUwATGs3c+vN3VfTbzViMGXeTBk3WyhBOkn+F/4U=
+-golang.org/x/exp v0.0.0-20261124000051-d6646c509b6d h1:GxW3ezPxBJFxB7GVPlqeQ6mi67zWQC5dFSzidYXJrV8=
+-golang.org/x/exp v0.0.0-20261124000051-d6646c509b6d/go.mod h1:xeYMf2GfgE/gQmBtvdPsBN608YETsXuvoiEhaOxGg/w=
++golang.org/x/exp v0.0.0-20261201173642-769317750722 h1:VosQxzHsylmMUdAOvSmy86vLnKp0f828pM1YXo1mpy4=
++golang.org/x/exp v0.0.0-20261201173642-769317750722/go.mod h1:VuBSChp6hKKsNlZeim+zdYf6WqX/LiHrHn6IRHeBvM4=
+ golang.org/x/net v0.63.0 h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=
+ golang.org/x/net v0.63.0/go.mod h1:15JLg3IX1bLjHK264EZQEbIpTiR/KVLuo9CTRWd0pig=
+ golang.org/x/text v0.44.0 h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=
+```
+
+Warum hat sich die Versionsnummer bei exp geändert, der Ordner unterhalb von "vendor" enthält dafür aber keinerlei Änderung?
+
+#### Antwort
+
+Das liegt daran, wie go mod vendor arbeitet und was sich im Repository golang.org/x/exp tatsächlich geändert hat:
+
+1. Nur genutzte Pakete werden kopiert: go mod vendor kopiert nicht das gesamte Repository golang.org/x/exp,
+   sondern nur die konkreten Unterpakete (und deren Dateien), die dein Projekt direkt
+   oder indirekt importiert (z. B. nur golang.org/x/exp/slices).
+2. Änderung betraf ein anderes Paket: Das Repository golang.org/x/exp ist ein großes Sammel-Modul
+   mit vielen unabhängigen Paketen. Der neue Commit (769317750722 vom 01.12.2026)
+   hat vermutlich ein völlig anderes Paket (z. B. slog, trace oder rand) oder nur
+   interne Dateien/Tests geändert – nicht aber das spezifische Unterpaket, das dein Code nutzt.
+3. Git sieht keine Datei-Änderung: Da die kopierten .go-Dateien in
+   deinem vendor/golang.org/x/exp/...-Unterordner byte-für-byte identisch geblieben sind,
+   erkennt Git dort keinen Unterschied (`git add vendor` hat nichts zu stagen).
+4. Hinweis zu git diff: Zusätzlich zeigt git diff ohne --staged (oder --cached) ohnehin
+   nur ungestagte Änderungen an. Da du git add vendor bereits ausgeführt hast, wäre ein
+   eventueller Diff in vendor/modules.txt (wo die neue Versionsnummer drinsteht!) nur
+   über `git diff --staged` sichtbar.
+
 Versionen und Änderungen
 ------------------------
 
