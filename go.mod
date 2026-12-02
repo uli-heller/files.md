@@ -11,7 +11,7 @@ require (
 	github.com/spf13/afero v1.15.0
 	github.com/stretchr/testify v1.8.4
 	golang.org/x/crypto v0.59.0
-	golang.org/x/exp v0.0.0-20261124000051-d6646c509b6d
+	golang.org/x/exp v0.0.0-20261201173642-769317750722
 	golang.org/x/text v0.44.0
 )
 
