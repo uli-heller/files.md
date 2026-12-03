@@ -10,6 +10,42 @@ go build -o "files-md-server-$(git describe --tags)" ./cmd/server
 # oder "files-md-server-0.1-2-g3c0d4d0b" (= unsauberes Bauen einer Zwischenversion)
 ```
 
+Upstream-Änderungen einbinden
+-----------------------------
+
+Ausgangspunkt: Letzte Version von "uli" ist ausgecheckt und sauber,
+also bspw. keine nicht committete Dateien:
+
+```
+$ git status
+Auf Branch main
+Ihr Branch ist auf demselben Stand wie 'origin/main'.
+
+nichts zu committen, Arbeitsverzeichnis unverändert
+```
+
+Ablauf:
+
+- `git fetch --all` -> Änderungen an "upstream" werden üblicherweise angezeigt
+- Prüfen: Ist "upstream/main" in der aktuellen Version enthalten? `git branch -r --contains upstream/main`
+  - Ja, "upstream/main" ist enthalten -> kein Handlungsbedarf, ENDE
+    ```
+    $ git branch --contains upstream/main
+    * main
+    $ git merge-base --is-ancestor upstream/main HEAD && echo "Enthalten" || echo "Nicht enthalten"
+    Enthalten
+    ```
+  - Nein, "upstream/main" ist nicht enthalten -> weiter geht's!
+    ```
+    $ git branch --contains upstream/main
+      main
+    $ git merge-base --is-ancestor upstream/main HEAD && echo "Enthalten" || echo "Nicht enthalten"
+    Nicht enthalten
+    ```
+- Letzte Versionsnummer ermitteln:
+  - `git describe --tags` -> 0.5-1-g539b7cb9 (eine Änderung seit der Versionsnummer)
+  - `git describe --tags --abbrev=0` -> 0.5 (Versionsnummer)
+
 Version veröffentlichen
 -----------------------
 
