@@ -10,19 +10,73 @@ go build -o "files-md-server-$(git describe --tags)" ./cmd/server
 # oder "files-md-server-0.1-2-g3c0d4d0b" (= unsauberes Bauen einer Zwischenversion)
 ```
 
+Upstream-Änderungen einbinden
+-----------------------------
+
+Ausgangspunkt: Letzte Version von "uli" ist ausgecheckt und sauber,
+also bspw. keine nicht committete Dateien:
+
+```
+$ git status
+Auf Branch main
+Ihr Branch ist auf demselben Stand wie 'origin/main'.
+
+nichts zu committen, Arbeitsverzeichnis unverändert
+```
+
+Für den nachfolgenden Ablauf
+gibt es ein Hilfsskript [uli-rebase.sh](uli-rebase.sh): Übernimmt die Schritte, die mit "(*)" markiert sind!
+
+Ablauf:
+
+- (*) `git fetch --all` -> Änderungen an "upstream" werden üblicherweise angezeigt
+- (*) Prüfen: Ist "upstream/main" in der aktuellen Version enthalten? `git merge-base --is-ancestor upstream/main HEAD`
+  - (*) Ja, "upstream/main" ist enthalten -> kein Handlungsbedarf, ENDE
+    ```
+    $ git branch --contains upstream/main
+    * main
+    $ git merge-base --is-ancestor upstream/main HEAD && echo "Enthalten" || echo "Nicht enthalten"
+    Enthalten
+    ```
+  - (*) Nein, "upstream/main" ist nicht enthalten -> weiter geht's!
+    ```
+    $ git branch --contains upstream/main
+      main
+    $ git merge-base --is-ancestor upstream/main HEAD && echo "Enthalten" || echo "Nicht enthalten"
+    Nicht enthalten
+    ```
+- (*) Letzte Versionsnummer ermitteln:
+  - `git describe --tags` -> 0.4-1-g539b7cb9 (eine Änderung seit der Versionsnummer)
+  - `git describe --tags --abbrev=0` -> 0.4 (Versionsnummer)
+- (*) Commit-Id der letzten Version ermitteln: `git rev-parse 0.4^{commit}` -> b42d367b8e091b30c04986de97f827c9decd44c6
+- (*) Patch-Id der letzten Version ermitteln: `git show 0.4|git patch-id --stable|cut -d " " -f 1` -> fd2a90b7db893549b7ef244a1d53ca95f4473bec
+- (*) Änderungen übernehmen nach "upstream/main": `git rebase upstream/main` -> idealerweise klappt das problemlos
+- (*) Patch-Ids/Commit-Ids ermitteln: `git show upstream/main..HEAD|git patch-id --stable`
+  ```
+  52b664052982ca644e8533830bae5831d75b5b3c 27006f8c80d6c1eea98ffa4c1768feb6c22327f2
+  3b072c283ff2716a7a1c377603c0f335c5028ffc ffaec7b77c5f2dd7e67512d16c1d397f4d31c3c2
+  3f1b8e749bbe8ac3b2e7d222302ea74cbf5c3b5f 6b842ce6ec17d97d1cbaa0e5097c05beaf4b453c
+  ...
+  ```
+- (*) Commit-Id zur Patch-Id ermitteln: Suchen nach "fd2a90b7db893549b7ef244a1d53ca95f4473bec" -> 39f16d8f73ac05535058762deacc2947cbff4eb8
+- (*) Tag setzen: `git tag 0.4-rebased 39f16d8f73ac05535058762deacc2947cbff4eb8`
+- Neuen Zweig und Tag hochschieben: `git push --force-with-lease; git push --tags`
+
 Version veröffentlichen
 -----------------------
+
+Hilfsskript [uli-package.sh](uli-package.sh): Übernimmt die Schritte, die mit "(*)" markiert sind!
 
 - Versionsnummer festlegen: 0.2
 - Versionshistorie in README-uli.md erweitern
 - Neuen Stand von README-uli.md in Git speichern: `git commit -m 0.2 README-uli.md"
 - Git-Tag erzeugen: `git tag 0.2`
 - Git-Tag an Github übertragen: `git push --tags`
-- Bauen: `go build -o "files-md-server-0.2/bin/files-md-server" ./cmd/server`
-- Web-Verzeichnis kopieren: `cp -a web files-md-server-0.2/web"
-- Verpacken: `tar -cf - files-md-server-0.2|xz -c9 >"files-md-server-0.2-$(uname|tr A-Z a-z)-$(uname -m).tar.xz"`
-- Virencheck
-- Signieren
+- (*) Bauen: `go build -o "files-md-server-0.2/bin/files-md-server" ./cmd/server`
+- (*) Web-Verzeichnis kopieren: `cp -a web files-md-server-0.2/web"
+- (*) Verpacken: `tar -cf - files-md-server-0.2|xz -c9 >"files-md-server-0.2-$(uname|tr A-Z a-z)-$(uname -m).tar.xz"`
+- (*) Virencheck
+- (*) Signieren
 - Release auf Github erzeugen
 - Hochladen: files-md-server-0.2-linux-x86_64.tar.xz, files-md-server-0.2-linux-x86_64.tar.xz.virustotal.json, files-md-server-0.2-linux-x86_64.tar.xz.ssh-sig
 
@@ -124,6 +178,14 @@ Das liegt daran, wie go mod vendor arbeitet und was sich im Repository golang.or
 
 Versionen und Änderungen
 ------------------------
+
+### Unreleased
+
+### 0.6
+
+- uli-package.sh: Virencheck und Signierung
+- uli-rebase.sh: Neues Skript
+- Neue Änderungen von 'upstream'
 
 ### 0.5 - Fünfte Testversion
 
