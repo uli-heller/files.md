@@ -43,8 +43,12 @@ Ablauf:
     Nicht enthalten
     ```
 - Letzte Versionsnummer ermitteln:
-  - `git describe --tags` -> 0.5-1-g539b7cb9 (eine Änderung seit der Versionsnummer)
-  - `git describe --tags --abbrev=0` -> 0.5 (Versionsnummer)
+  - `git describe --tags` -> 0.4-1-g539b7cb9 (eine Änderung seit der Versionsnummer)
+  - `git describe --tags --abbrev=0` -> 0.4 (Versionsnummer)
+- Commit-Id der letzten Version ermitteln: `git rev-parse 0.4^{commit}` -> b42d367b8e091b30c04986de97f827c9decd44c6
+- Patch-Id der letzten Version ermitteln: `git show 0.4|git patch-id --stable|cut -d " " -f 1` -> fd2a90b7db893549b7ef244a1d53ca95f4473bec
+- Änderungen übernehmen nach "upstream/main": `git rebase upstream/main` -> idealerweise klappt das problemlos
+- TBD
 
 Version veröffentlichen
 -----------------------
