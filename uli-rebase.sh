@@ -24,7 +24,7 @@ TAG="$(git describe --tags --abbrev=0)"
 TAG_COMMIT_ID="$(git rev-parse "${TAG}^{commit}")"
 TAG_PATCH_ID="$(git show "${TAG}"|git patch-id --stable|cut -d " " -f 1)"
 
-git rebase upstram/main
+git rebase upstream/main
 
 test -n "$(git status --porcelain)" && {
     echo >&2 "${BN}: Probleme bei 'git rebase' - ABBRUCH!"
