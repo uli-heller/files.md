@@ -183,7 +183,7 @@ Versionen und Änderungen
 
 ### 0.6
 
-- uli-package.sh: Virencheck und Signierung
+- uli-package.sh: Virencheck und Signierung, SBOM und Trivy-Checks
 - uli-rebase.sh: Neues Skript
 - Neue Änderungen von 'upstream'
 
