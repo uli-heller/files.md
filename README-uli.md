@@ -181,6 +181,10 @@ Versionen und Änderungen
 
 ### Unreleased
 
+### 0.7
+
+- Neue Änderungen von 'upstream' - PWA-Icon
+
 ### 0.6
 
 - uli-package.sh: Virencheck und Signierung, SBOM und Trivy-Checks
