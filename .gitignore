@@ -8,3 +8,5 @@ tests/node_modules/
 tests/test-results/
 tests/playwright-report/
 *~
+
+files-md-server-*-linux-x86_64.tar.xz*
