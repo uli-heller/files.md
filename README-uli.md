@@ -181,6 +181,10 @@ Versionen und Änderungen
 
 ### Unreleased
 
+### 0.8
+
+- Neue Änderungen von 'upstream' - fix move to file
+
 ### 0.7
 
 - Neue Änderungen von 'upstream' - PWA-Icon
